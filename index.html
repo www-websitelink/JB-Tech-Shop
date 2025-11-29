@@ -1,0 +1,992 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>JBTECH — Components</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Montserrat:wght@400;600;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+
+  <style>
+   :root{
+      /* Default DARK Mode Variables */
+      --neon: #ff0000;        /* Bright red neon */
+      --bg-color: #0d0d0d;    /* Dark black background */
+      --text-main: #eeeeee;
+      --muted: #bbbbbb;       
+      --glass: rgba(255, 0, 0, 0.05);
+      --danger: #e03b3b;      
+      --card-bg: linear-gradient(180deg, rgba(20,20,20,0.9), rgba(40,0,0,0.8));
+      --header-bg: linear-gradient(180deg, rgba(40, 0, 0, 0.8), rgba(80, 0, 0, 0.9));
+      --border-color: rgba(255,0,0,0.3);
+      --input-bg: rgba(30, 0, 0, 0.7);
+      --shipping-threshold: 5000;
+      --shipping-fee: 150;
+      --shadow-glow: 0 0 20px rgba(255, 0, 0, 0.2);
+      --receipt-font: 'Share Tech Mono', monospace; /* Gaming Receipt Font */
+    }
+
+    /* LIGHT Mode Override */
+    body.light-mode {
+      --neon: #d90000;        /* Darker red for contrast */
+      --bg-color: #f4f4f4;    /* White/Grey background */
+      --text-main: #111111;
+      --muted: #666666;
+      --glass: rgba(255, 0, 0, 0.05);
+      --card-bg: linear-gradient(180deg, #ffffff, #f0f0f0);
+      --header-bg: rgba(255, 255, 255, 0.95);
+      --border-color: rgba(0,0,0,0.1);
+      --input-bg: #ffffff;
+      --shadow-glow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: "Montserrat", sans-serif;
+      background-color: var(--bg-color);
+      /* Subtle grid pattern overlay */
+      background-image: radial-gradient(circle at 50% 50%, rgba(255,0,0,0.05) 1px, transparent 1px);
+      background-size: 30px 30px;
+      color: var(--text-main);
+      transition: background 0.3s ease, color 0.3s ease;
+      overflow-y:auto;
+      padding-bottom:80px;
+    }
+
+    /* Header */
+    header{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      padding:12px 16px;
+      position:sticky;
+      top:0;
+      z-index:100;
+      background: var(--header-bg);
+      border-bottom:1px solid var(--border-color);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    }
+    .brand{display:flex;align-items:center;gap:12px}
+
+    /* Logo glow animation */
+    @keyframes neonGlow {
+      0%, 100% { text-shadow: 0 0 5px var(--neon), 0 0 10px var(--neon); }
+      50% { text-shadow: 0 0 10px var(--neon), 0 0 20px var(--neon); }
+    }
+
+    .logo{
+      font-weight:900;
+      font-size:32px;
+      font-family: 'Orbitron', sans-serif;
+      color:var(--neon);
+      text-transform: uppercase;
+      animation: neonGlow 2s infinite alternate;
+      cursor: pointer;
+    }
+
+    .tagline{font-size:14px;color:var(--muted); display:none;} /* Hidden on mobile, shown on desktop */
+    @media(min-width: 768px) { .tagline{display:block;} }
+
+    /* Search bar */
+    .searchbar{margin-left:12px; flex:1; display:flex; gap:8px; align-items:center}
+    .searchbar input{
+      flex:1;
+      padding:10px 12px;
+      border-radius:10px;
+      border:1px solid var(--border-color);
+      background: var(--input-bg);
+      color:inherit;
+    }
+    .searchbar select{
+      border-radius:8px;
+      border:1px solid var(--border-color);
+      padding:8px;
+      background: var(--input-bg);
+      color:inherit;
+    }
+
+    /* Buttons */
+    .btn{
+      padding:8px 16px;
+      border-radius:8px;
+      background:transparent;
+      border:1px solid var(--border-color);
+      cursor:pointer;
+      color:inherit;
+      font-weight:600;
+      font-family:inherit;
+    }
+    .cta{
+      background: var(--neon);
+      border:none;
+      color: #fff;
+    }
+    .btn:hover{
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(255,0,0,0.2);
+      transition: 0.2s;
+    }
+    .icon-btn { padding: 8px; border-radius: 50%; width: 40px; height: 40px; display: flex; justify-content: center; align-items: center;}
+
+    /* Top categories */
+    .top-cats-wrap{width:100%; display:flex; justify-content:center; padding:10px 8px; z-index:90; background:transparent}
+    .top-cats{display:flex; gap:10px; padding:6px 10px; overflow:auto}
+    .cat-btn{
+      display:flex; align-items:center; gap:8px; padding:6px 12px; 
+      border-radius:20px; cursor:pointer; white-space:nowrap; 
+      font-size:13px; color:var(--text-main);
+      background: var(--input-bg);
+      border: 1px solid var(--border-color);
+    }
+    .cat-btn img{width:30px;height:30px;object-fit:cover;border-radius:50%}
+    .cat-btn.active{
+      background:var(--neon); color:#fff; border-color:var(--neon);
+      box-shadow: 0 4px 15px rgba(255,0,0,0.4);
+    }
+
+    /* HERO CAROUSEL */
+    .hero-container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 10px auto 20px auto;
+      padding: 0 16px;
+      position: relative;
+    }
+    .hero-slider {
+      width: 100%;
+      height: 350px; /* Landscape height */
+      border-radius: 16px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: var(--shadow-glow);
+      border: 1px solid var(--border-color);
+    }
+    .slide {
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 100%;
+      opacity: 0;
+      transition: opacity 0.8s ease-in-out;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .slide.active { opacity: 1; z-index: 1; }
+    .slide img { width: 100%; height: 100%; object-fit: cover; }
+    .hero-nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(0,0,0,0.5);
+      color: white;
+      border: none;
+      padding: 10px 15px;
+      cursor: pointer;
+      z-index: 10;
+      border-radius: 50%;
+      font-size: 20px;
+    }
+    .hero-nav-btn:hover { background: var(--neon); }
+    .hero-prev { left: 20px; }
+    .hero-next { right: 20px; }
+    .hero-dots {
+        position: absolute; bottom: 15px; width: 100%; display: flex; justify-content: center; gap: 8px; z-index: 10;
+    }
+    .hero-dot { width: 10px; height: 10px; background: rgba(255,255,255,0.5); border-radius: 50%; cursor: pointer; }
+    .hero-dot.active { background: var(--neon); transform: scale(1.2); }
+
+
+    /* Layout */
+    .container{max-width:1200px;margin:0 auto;padding:0 16px;display:grid;grid-template-columns:260px 1fr;gap:24px}
+    .sidebar{
+      padding:16px; border-radius:12px;
+      background: var(--input-bg);
+      border:1px solid var(--border-color);
+      height: fit-content;
+    }
+    .side-section h4{margin:0 0 12px 0;font-size:14px;color:var(--muted); text-transform: uppercase; letter-spacing: 1px;}
+    .cat-list{display:flex;flex-direction:column;gap:4px}
+    .cat-item{padding:8px 0; border-bottom: 1px solid var(--border-color);}
+    .cat-item:last-child {border-bottom: none;}
+
+    /* Toolbar and product grid */
+    .toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+    .grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+    
+    .card{
+      border-radius:12px;
+      padding:12px;
+      background: var(--card-bg);
+      border:1px solid var(--border-color);
+      position:relative;
+      overflow:hidden;
+      display:flex;
+      flex-direction:column;
+      transition: all 0.3s ease;
+    }
+    .card:hover{
+      transform: translateY(-5px);
+      box-shadow: var(--shadow-glow);
+      border-color: var(--neon);
+    }
+    .thumb{height:200px;border-radius:8px;background:#000;display:flex;align-items:center;justify-content:center;margin-bottom:10px;overflow:hidden}
+    .thumb img{width:100%;height:100%;object-fit:cover; transition: transform 0.3s;}
+    .card:hover .thumb img { transform: scale(1.05); }
+
+    .pname{font-weight:700;margin:0 0 4px 0;font-size:15px;color:var(--text-main); line-height: 1.3;}
+    .pspecs{font-size:12px;color:var(--muted);margin-bottom:8px}
+    .price{font-weight:800;color:var(--neon); font-size: 16px;}
+    .badge{position:absolute;top:10px;left:10px;padding:4px 8px;border-radius:4px;background:var(--neon);font-weight:700;font-size:11px;color:#fff}
+
+    .card .actions{margin-top:auto;display:flex;gap:8px; margin-top: 12px;}
+    .small{
+        padding:6px 10px; font-size:12px; border-radius:6px; flex: 1;
+        background:transparent; border:1px solid var(--border-color); color: var(--text-main); cursor: pointer;
+    }
+    .small:hover { background: var(--border-color); }
+
+    .pager{display:flex;gap:8px;justify-content:center;margin-top:30px}
+    .pager button{padding:8px 14px;border-radius:8px;background:var(--input-bg);border:1px solid var(--border-color);cursor:pointer; color: var(--text-main);}
+    .pager button:disabled { opacity: 0.5; cursor: default;}
+
+    /* Overlay / Modals */
+    .overlay {
+        position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+        background: rgba(0,0,0,0.9); z-index: 500;
+        display: none; align-items: center; justify-content: center;
+        backdrop-filter: blur(8px);
+    }
+    .modal {
+        background: var(--bg-color); border: 1px solid var(--neon);
+        padding: 24px; border-radius: 16px; width: 90%; max-width: 600px;
+        color: var(--text-main); box-shadow: 0 0 30px rgba(255,0,0,0.2);
+        max-height: 90vh; overflow-y: auto;
+    }
+    
+    /* Login & Checkout Form */
+    .form-group { display: flex; flex-direction: column; gap: 12px; margin-bottom: 12px;}
+    .form-group label { font-size: 12px; text-transform: uppercase; color: var(--muted); font-weight: bold;}
+    .form-group input, .form-group textarea, .form-group select { 
+        padding: 12px; background: var(--input-bg); border: 1px solid var(--border-color); 
+        border-radius: 8px; color: var(--text-main); font-family: inherit; width: 100%;
+    }
+    .form-group input:focus { border-color: var(--neon); outline: none; }
+
+    /* GAMING RECEIPT STYLES */
+    .receipt-container {
+        font-family: var(--receipt-font);
+        border: 2px dashed var(--neon);
+        background: #000;
+        padding: 20px;
+        position: relative;
+        color: #0f0; /* Retro Green terminal text */
+        text-shadow: 0 0 5px rgba(0, 255, 0, 0.5);
+    }
+    .receipt-header { text-align: center; border-bottom: 1px dashed #0f0; padding-bottom: 10px; margin-bottom: 15px; }
+    .receipt-row { display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 14px; }
+    .receipt-total { border-top: 1px dashed #0f0; margin-top: 10px; padding-top: 10px; font-weight: bold; font-size: 18px; }
+    .receipt-footer { text-align: center; margin-top: 20px; font-size: 12px; opacity: 0.8; }
+    
+    /* Cart panel */
+    .cart-panel{
+        position:fixed; right:0; top:0; bottom:0; width:380px;
+        background: var(--bg-color); border-left:1px solid var(--border-color);
+        z-index:220; display:none; padding: 20px; box-shadow: -5px 0 30px rgba(0,0,0,0.5);
+        flex-direction: column;
+    }
+    .cart-item{display:flex;gap:12px;align-items:center;border-bottom:1px solid var(--border-color);padding:12px 0}
+
+    /* Floating cart */
+    .float-cart {
+      position:fixed; bottom:20px; right:20px; z-index:300;
+      background: var(--neon); color: white;
+      padding:12px 20px; border-radius:30px;
+      display:flex; gap:10px; align-items:center;
+      cursor:pointer; box-shadow: 0 10px 20px rgba(255,0,0,0.4);
+      font-weight: bold;
+    }
+
+    /* Responsive */
+    @media (max-width: 980px){
+      .container{grid-template-columns:1fr;}
+      .sidebar{display: none;} /* Hide sidebar on mobile for simplicity, or move to bottom */
+      .hero-slider { height: 200px; }
+      .cart-panel{width:100%;}
+    }
+    
+    .flex { display: flex; gap: 20px; }
+    @media(max-width: 600px) { .flex { flex-direction: column; } }
+
+    .muted{color:var(--muted);font-size:13px}
+    .danger{color:var(--danger)}
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="logo" onclick="location.reload()">JBTECH</div>
+      <div class="tagline">Game-ready components</div>
+    </div>
+
+    <div class="searchbar">
+      <input id="search" placeholder="Search products..." />
+      <select id="categoryQuick" style="display:none"> <option value="">All</option>
+      </select>
+    </div>
+
+    <div class="actions" style="display:flex; gap:10px; align-items: center;">
+      <button class="btn icon-btn" id="themeToggle" title="Toggle Day/Night Mode">
+        ☀
+      </button>
+      <button class="btn" id="loginBtn">Login</button>
+      <button class="btn cta" id="openCartBtnHeader">Cart (<span id="cartCountHeader">0</span>)</button>
+    </div>
+  </header>
+
+  <div class="top-cats-wrap">
+    <div class="top-cats" id="topCats"></div>
+  </div>
+
+  <div class="hero-container">
+    <div class="hero-slider" id="heroSlider">
+        <button class="hero-nav-btn hero-prev" id="heroPrev">&#10094;</button>
+        <button class="hero-nav-btn hero-next" id="heroNext">&#10095;</button>
+        <div class="hero-dots" id="heroDots"></div>
+        </div>
+  </div>
+
+  <main class="container">
+    <aside class="sidebar">
+      <div class="side-section">
+        <h4>Categories</h4>
+        <div id="categoryList" class="cat-list"></div>
+      </div>
+      <div class="side-section" style="margin-top: 20px;">
+        <h4>Price Filter</h4>
+        <div style="display:flex;gap:8px">
+          <input id="minPrice" type="number" placeholder="Min" style="width:100%; padding: 6px; border-radius:4px; border:1px solid var(--border-color); background: var(--input-bg); color:inherit">
+          <input id="maxPrice" type="number" placeholder="Max" style="width:100%; padding: 6px; border-radius:4px; border:1px solid var(--border-color); background: var(--input-bg); color:inherit">
+        </div>
+      </div>
+      <button class="small" id="clearFilters" style="margin-top:12px; width:100%">Clear Filters</button>
+    </aside>
+
+    <section>
+      <div class="toolbar">
+        <div style="font-size:14px;color:var(--muted)"><strong id="resultCount" style="color:var(--neon)">0</strong> products found</div>
+        <select id="sort" style="padding: 6px; border-radius: 6px; background: var(--input-bg); color: inherit; border: 1px solid var(--border-color);">
+            <option value="popular">Recommended</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+            <option value="name">Name: A-Z</option>
+        </select>
+      </div>
+
+      <div id="productGrid" class="grid" aria-live="polite"></div>
+      <div class="pager" id="pager"></div>
+    </section>
+  </main>
+
+  <div class="overlay" id="loginOverlay">
+    <div class="modal" style="max-width: 400px; text-align: center;">
+        <h2 style="margin-bottom: 20px; color: var(--neon)">JBTECH LOGIN</h2>
+        <div class="form-group">
+            <input type="text" placeholder="Username or Email">
+            <input type="password" placeholder="Password">
+            <button class="btn cta" style="width: 100%; margin-top: 10px;">SIGN IN</button>
+        </div>
+        <div style="margin-top: 20px; font-size: 13px; color: var(--muted);">
+            Don't have an account? <a href="#" style="color: var(--neon)">Sign up</a>
+        </div>
+        <button class="btn" style="margin-top: 20px;" onclick="document.getElementById('loginOverlay').style.display='none'">Close</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="checkoutOverlay">
+    <div class="modal">
+        <h2 style="color: var(--neon); border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">SECURE CHECKOUT</h2>
+        <form id="checkoutForm" onsubmit="event.preventDefault(); processOrder();">
+            <div class="flex">
+                <div style="flex:1">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" id="c_name" required placeholder="John Doe">
+                    </div>
+                    <div class="form-group">
+                        <label>Delivery Address</label>
+                        <textarea id="c_address" rows="3" required placeholder="House No, Street, City, Barangay"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Contact Number</label>
+                        <input type="tel" id="c_phone" required placeholder="09xxxxxxxxx">
+                    </div>
+                </div>
+                <div style="flex:1">
+                    <div class="form-group">
+                        <label>Payment Method</label>
+                        <select id="c_payment">
+                            <option value="COD">Cash on Delivery (COD)</option>
+                            <option value="GCash">GCash / E-Wallet</option>
+                            <option value="Bank">Bank Transfer</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Promo Code</label>
+                        <div style="display:flex; gap:5px;">
+                            <input type="text" id="c_promo" placeholder="Try 'GAMEON'">
+                            <button type="button" class="btn" onclick="checkPromo()">Apply</button>
+                        </div>
+                        <small id="promoMsg" style="font-size:11px; color:var(--muted)">Use code: <strong>GAMEON</strong> for 10% First Order Discount</small>
+                    </div>
+                    <div class="form-group">
+                        <label>Message / Special Request</label>
+                        <textarea id="c_msg" rows="2" placeholder="Ex: Call before delivery"></textarea>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="margin-top: 20px; display:flex; justify-content:space-between; align-items:center; border-top: 1px solid var(--border-color); padding-top: 15px;">
+                <div>
+                    <div>Total Amount: <span id="checkoutTotalDisplay" style="color:var(--neon); font-weight:800; font-size:18px">₱0</span></div>
+                </div>
+                <div style="display:flex; gap:10px">
+                    <button type="button" class="btn" onclick="document.getElementById('checkoutOverlay').style.display='none'">Cancel</button>
+                    <button type="submit" class="btn cta">PLACE ORDER</button>
+                </div>
+            </div>
+        </form>
+    </div>
+  </div>
+
+  <div class="overlay" id="receiptOverlay">
+      <div class="modal" style="background:transparent; border:none; box-shadow:none;">
+          <div class="receipt-container" id="receiptContent">
+              </div>
+          <div style="text-align:center; margin-top:10px;">
+              <button class="btn cta" onclick="document.getElementById('receiptOverlay').style.display='none'; location.reload();">CLOSE & NEW ORDER</button>
+          </div>
+      </div>
+  </div>
+
+  <div class="overlay" id="modalOverlay">
+    <div class="modal" id="modalContent"></div>
+  </div>
+
+  <div id="cartPanel" class="cart-panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+      <h2 style="margin:0">Your Cart</h2>
+      <button class="btn" id="closeCart">✕</button>
+    </div>
+    <div id="cartItems" style="flex:1; overflow-y: auto;"></div>
+    <div style="border-top:1px solid var(--border-color); padding-top: 15px;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:10px">
+            <span>Subtotal</span>
+            <strong id="cartSubtotal">₱0</strong>
+        </div>
+        <button class="btn cta" style="width:100%" id="checkoutBtn">CHECKOUT</button>
+        <button class="btn" style="width:100%; margin-top: 8px;" id="clearCart">Clear Cart</button>
+    </div>
+  </div>
+
+  <div class="float-cart" id="floatCart">
+    🛒 <span id="floatCartCount">0</span>
+  </div>
+
+  <footer style="text-align:center; padding: 40px; color: var(--muted); border-top: 1px solid var(--border-color); margin-top: 40px;">
+    <p>&copy; 2025 JBTECH. All rights reserved.</p>
+    <p>Davao City, Philippines</p>
+  </footer>
+
+<script>
+/* ---------------------------------------------------------
+   DATA: Added New GPU Category and Items
+   --------------------------------------------------------- */
+const products = [
+  // --- NEW CATEGORY: GRAPHICS CARD/VIDEO CARD (RTX 50 Series) ---
+  {id:51, name:"ROG ASTRAL 5090 32GB", category:"GRAPHICS CARD/VIDEO CARD", subcategory:"High End", brand:"ASUS", price:181995, orig:0,
+   img:"https://dynaquestpc.com/cdn/shop/files/240_cd13e66f-f0e7-4e8c-91ea-3f3b9713501b.png?v=1745902822&width=640", specs:"32GB GDDR7 | 512-bit"},
+  {id:52, name:"MSI GAMING TRIO 5080 16GB", category:"GRAPHICS CARD/VIDEO CARD", subcategory:"High End", brand:"MSI", price:75995, orig:0,
+   img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSI-fZJvGwOt1MbeMkoZYznYW_l67mMJgol1A&s", specs:"16GB GDDR7 | 256-bit"},
+  {id:53, name:"ROG STRIX 5070ti 16GB", category:"GRAPHICS CARD/VIDEO CARD", subcategory:"Mid Range", brand:"ASUS", price:68995, orig:0,
+   img:"https://m.media-amazon.com/images/I/81tYKg1osaL._AC_SL1500_.jpg", specs:"16GB GDDR7"},
+  {id:54, name:"GIGABYTE GAMING OC 5070", category:"GRAPHICS CARD/VIDEO CARD", subcategory:"Mid Range", brand:"Gigabyte", price:42995, orig:0,
+   img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQFBKZmQ6mcLRN_H-PCQB5k4D219OapKXq2WQ&s", specs:"12GB GDDR7"},
+  {id:55, name:"ASUS TUF 5060TI 16GB", category:"GRAPHICS CARD/VIDEO CARD", subcategory:"Entry-Mid", brand:"ASUS", price:35995, orig:0,
+   img:"https://gameone.ph/media/catalog/product/mpiowebpcache/40a3f21bcdf28d0838130be41a736821/a/s/asus-tuf-rtx-5070-12gb-oc-gddr7-gaming-graphics-card-cover.jpg", specs:"16GB GDDR6"},
+
+  // --- EXISTING PRODUCTS (IDs 1-50) ---
+  {id:1, name:"AMD Ryzen 5 5600X", category:"PC Parts", subcategory:"CPU", brand:"AMD", price:12999, orig:14999, img:"https://easypc.com.ph/cdn/shop/products/AMD_Ryzen_5_5600X_Socket_AM4_3.4GHz_Processor-a_2048x.jpg?v=1705544121", specs:"6-core AM4"},
+  {id:2, name:"Intel Core i7-12700K", category:"PC Parts", subcategory:"CPU", brand:"Intel", price:19999, orig:21999, img:"https://joebz.com/cdn/shop/products/Intel_Core_I7-12700K_1024x1024.png?v=1644287813", specs:"12-core LGA1700"},
+  {id:3, name:"Intel Core i5-12400F", category:"PC Parts", subcategory:"CPU", brand:"Intel", price:7999, orig:9499, img:"https://img.lazcdn.com/g/p/c67bee2d6d466610f7e62aea78c2eac1.png_720x720q80.png", specs:"6-core LGA1700"},
+  {id:4, name:"AMD Ryzen 9 7900X", category:"PC Parts", subcategory:"CPU", brand:"AMD", price:34999, orig:37999, img:"https://www.nexus.com.bd/images/detailed/21/AMD-Ryzen-9-7900X-Processor.jpg", specs:"12-core AM5"},
+  {id:5, name:"Apple M2 Pro (Laptop)", category:"Laptops", subcategory:"Workstation Laptop", brand:"Apple", price:129999, orig:149999, img:"https://powermaccenter.com/cdn/shop/files/A022000x2000_8e127430-5d64-43a3-8963-a81089a1358f.jpg?v=1691110313&width=1445", specs:"M2 Pro Laptop"},
+  {id:6, name:"ASUS ROG STRIX B550-F", category:"PC Parts", subcategory:"Motherboard", brand:"ASUS", price:10499, orig:11999, img:"https://dlcdnimgs.asus.com/websites/global/products/fdpqq6pwrv2dok9c/img/spec/performance_m.jpg", specs:"AM4 ATX"},
+  {id:7, name:"MSI MAG Z690 TOMAHAWK", category:"PC Parts", subcategory:"Motherboard", brand:"MSI", price:15999, orig:17999, img:"https://storage-asset.msi.com/global/picture/image/feature/mb/Z690/mag_z690_tomahawk_wifi_ddr4/z690-tomahawk-wifi-ddr4-board01.png", specs:"LGA1700 ATX"},
+  {id:8, name:"ASRock B660M Pro RS", category:"PC Parts", subcategory:"Motherboard", brand:"ASRock", price:6799, orig:7499, img:"https://cdna.pcpartpicker.com/static/forever/images/product/2d6abfe9f66d8f764e5eb21a96fda5ff.1600.jpg", specs:"LGA1700 mATX"},
+  {id:9, name:"Gigabyte X670 AORUS Elite", category:"PC Parts", subcategory:"Motherboard", brand:"Gigabyte", price:18999, orig:20999, img:"https://static.gigabyte.com/StaticFile/Image/Global/6ebd6fdfe0941b3d2f26037b2f78828b/Product/31804/Png", specs:"AM5 ATX"},
+  {id:10, name:"ASUS TUF B460", category:"PC Parts", subcategory:"Motherboard", brand:"ASUS", price:4999, orig:5999, img:"https://www.asus.com/media/global/products/hmi0s9xmbtsg0tzp/P_setting_xxx_0_90_end_500.png", specs:"LGA1200 mATX"},
+  {id:11, name:"NVIDIA RTX 4070 Ti", category:"PC Parts", subcategory:"GPU", brand:"NVIDIA", price:45999, orig:49999, img:"https://postperspective.com/wp-content/uploads/2023/01/TUF-Gaming-GeForce-RTX-4070-Ti-OC-Edition-packaging-and-graphics-card.png", specs:"12GB GDDR6X"},
+  {id:12, name:"AMD Radeon RX 6700 XT", category:"PC Parts", subcategory:"GPU", brand:"AMD", price:26999, orig:29999, img:"https://m.media-amazon.com/images/I/81L7-qPS0ZL._AC_SL1500_.jpg", specs:"12GB GDDR6"},
+  {id:13, name:"ASUS TUF Gaming GTX 1660", category:"PC Parts", subcategory:"GPU", brand:"ASUS", price:8999, orig:9999, img:"https://www.asus.com/media/global/products/wq7mhiptxdbgrxzk/P_setting_xxx_0_90_end_500.png", specs:"6GB GDDR5"},
+  {id:14, name:"NVIDIA RTX 3080 (Used)", category:"PC Parts", subcategory:"GPU", brand:"NVIDIA", price:24999, orig:44999, img:"https://s.alicdn.com/@sc04/kf/Hd8f1953647ad429bb23b43685cb42788E.jpg", specs:"10GB GDDR6X"},
+  {id:15, name:"ZOTAC Gaming GTX 1650", category:"PC Parts", subcategory:"GPU", brand:"ZOTAC", price:5999, orig:6999, img:"https://easypc.com.ph/cdn/shop/products/Zotac_GTX_1650_ZT-T16520J-10L_AMP_Core_GDDR6_4GB_GDDR6_128_bit_videocard-a_2048x.jpg?v=1704779209", specs:"4GB GDDR5"},
+  {id:16, name:"Corsair Vengeance 16GB DDR4", category:"PC Parts", subcategory:"Memory", brand:"Corsair", price:3699, orig:4299, img:"https://assets.corsair.com/image/upload/c_pad,q_auto,h_1024,w_1024,f_auto/products/Memory/CMW16GX4M2C3200C16/Gallery/Vengeance_RGB_Pro_03.webp", specs:"16GB DDR4 3200"},
+  {id:17, name:"G.Skill Ripjaws 32GB DDR5", category:"PC Parts", subcategory:"Memory", brand:"G.Skill", price:8999, orig:9999, img:"https://ecommerce.datablitz.com.ph/cdn/shop/files/171688719513_800x.jpg?v=1719306629", specs:"32GB DDR5 5200"},
+  {id:18, name:"Patriot Viper Steel 16GB", category:"PC Parts", subcategory:"Memory", brand:"Patriot", price:4399, orig:4999, img:"https://www.dateks.lv/images/pic/2400/2400/448/332.jpg", specs:"16GB DDR4 3600"},
+  {id:21, name:"Samsung 980 PRO 1TB NVMe", category:"PC Parts", subcategory:"Storage", brand:"Samsung", price:6999, orig:7999, img:"https://easypc.com.ph/cdn/shop/products/Samsung_980_Pro_1TB_NVME_M.2_Solid_State_Drive-d_2048x.jpg?v=1701662612", specs:"1TB NVMe"},
+  {id:26, name:"NZXT H510 Case", category:"PC Parts", subcategory:"Case", brand:"NZXT", price:4599, orig:4999, img:"https://ecommerce.datablitz.com.ph/cdn/shop/products/1615563443-h510-elite-white-black-kraken-x-system-purple-lighting-2.jpg?v=1676878402", specs:"Mid-Tower ATX"},
+  {id:31, name:"Logitech G Pro X Superlight", category:"Peripherals", subcategory:"Mouse", brand:"Logitech", price:7999, orig:8999, img:"https://gameone.ph/media/catalog/product/cache/d378a0f20f83637cdb1392af8dc032a2/g/a/gallery-5-pro-x-superlight-2-gaming-mouse_1.jpg", specs:"Wireless Gaming Mouse"},
+  {id:32, name:"Razer Huntsman Elite", category:"Peripherals", subcategory:"Keyboard", brand:"Razer", price:7499, orig:8499, img:"https://ecommerce.datablitz.com.ph/cdn/shop/products/40325377_1332655606877106_6278161160663465984_o_800x.jpg?v=1676779143", specs:"Opto-Mechanical"},
+  {id:36, name:"ASUS ROG Strix G15", category:"Laptops", subcategory:"Gaming Laptop", brand:"ASUS", price:79999, orig:89999, img:"https://tv-it.com/storage/salma/dell/asus-rog-strix-g15-g513ie-hn006w-gaming-laptop-156-inch-144hz-amd-r7-4800h-16gb-ram-1tb-ssd-nvidia-geforce-rtx-3050ti-4gb-win11-90nr0582-m003y0.webp", specs:"Ryzen/RTX config"},
+  {id:43, name:"Streaming PC Starter Pack", category:"Desktops", subcategory:"Streaming PC", brand:"JBTECH", price:49999, orig:54999, img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTbwQr7MJjQu_JyEOgaV22QcRIoFCM0L5piHA&s", specs:"OBS-ready rig"}
+];
+
+/* ---------------------------------------------------------
+   STATE & CONFIG
+   --------------------------------------------------------- */
+let state = {
+  query: "",
+  category: "",
+  subcategory: "",
+  sort: "popular",
+  page: 1,
+  perPage: 12,
+  minPrice: null,
+  maxPrice: null,
+  cart: {},
+  discount: 0
+};
+
+const mainCategories = ["All Products", "GRAPHICS CARD/VIDEO CARD", "Laptops", "Desktops", "PC Parts", "Peripherals"];
+const categoryMap = {};
+
+// Build category map dynamic
+products.forEach(p => {
+  if(!categoryMap[p.category]) categoryMap[p.category] = new Set();
+  if(p.subcategory) categoryMap[p.category].add(p.subcategory);
+});
+
+/* ---------------------------------------------------------
+   HERO CAROUSEL LOGIC
+   --------------------------------------------------------- */
+const heroImages = [
+  "https://store974.com/cdn/shop/files/Gaming_monitor_copy.jpg?v=1733120747", // Gaming Setup
+  "https://media.flixcar.com/f360cdn/msi-75929961-banner.jpg", // ROG
+  "https://d1csarkz8obe9u.cloudfront.net/posterpreviews/gaming-poster-design-template-02873416e5d32e35e1dff0c7b784475a_screen.jpg?ts=1693488888", // MSI
+  "https://images.fonearena.com/blog/wp-content/uploads/2023/03/RedMagic-4K-Gaming-Monitor-2.jpg", // TUF
+  "https://img.freepik.com/free-vector/gradient-gaming-setup-sale-banner_23-2149833252.jpg" // GPU Lineup
+];
+
+let currentSlide = 0;
+let slideInterval;
+
+function initHero(){
+    const slider = document.getElementById('heroSlider');
+    const dotsContainer = document.getElementById('heroDots');
+    
+    // Create slides
+    heroImages.forEach((src, idx) => {
+        const slide = document.createElement('div');
+        slide.className = `slide ${idx===0?'active':''}`;
+        slide.innerHTML = `<img src="${src}" alt="Hero ${idx}">`;
+        slider.appendChild(slide);
+
+        const dot = document.createElement('div');
+        dot.className = `hero-dot ${idx===0?'active':''}`;
+        dot.addEventListener('click', () => goToSlide(idx));
+        dotsContainer.appendChild(dot);
+    });
+    
+    startSlideTimer();
+    slider.addEventListener('mouseenter', stopSlideTimer);
+    slider.addEventListener('mouseleave', startSlideTimer);
+    
+    document.getElementById('heroNext').addEventListener('click', nextSlide);
+    document.getElementById('heroPrev').addEventListener('click', prevSlide);
+}
+
+function updateSlides(){
+    document.querySelectorAll('.slide').forEach((s,i) => {
+        s.classList.toggle('active', i === currentSlide);
+    });
+    document.querySelectorAll('.hero-dot').forEach((d,i) => {
+        d.classList.toggle('active', i === currentSlide);
+    });
+}
+
+function nextSlide(){
+    currentSlide = (currentSlide + 1) % heroImages.length;
+    updateSlides();
+}
+
+function prevSlide(){
+    currentSlide = (currentSlide - 1 + heroImages.length) % heroImages.length;
+    updateSlides();
+}
+
+function goToSlide(n){
+    currentSlide = n;
+    updateSlides();
+}
+
+function startSlideTimer(){ slideInterval = setInterval(nextSlide, 4000); }
+function stopSlideTimer(){ clearInterval(slideInterval); }
+
+/* ---------------------------------------------------------
+   DOM ELEMENTS
+   --------------------------------------------------------- */
+const productGrid = document.getElementById('productGrid');
+const categoryList = document.getElementById('categoryList');
+const resultCount = document.getElementById('resultCount');
+const pager = document.getElementById('pager');
+const searchInput = document.getElementById('search');
+const sortSelect = document.getElementById('sort');
+const topCats = document.getElementById('topCats');
+const cartPanel = document.getElementById('cartPanel');
+const cartItems = document.getElementById('cartItems');
+const floatCart = document.getElementById('floatCart');
+
+/* ---------------------------------------------------------
+   INIT & RENDERING
+   --------------------------------------------------------- */
+function initTopCats(){
+  mainCategories.forEach(cat=>{
+    const btn = document.createElement('div');
+    btn.className = 'cat-btn';
+    btn.dataset.category = (cat === 'All Products' ? '' : cat);
+    // Generic icon logic
+    let iconUrl = "https://cdn-icons-png.flaticon.com/512/3405/3405802.png"; 
+    if(cat.includes('GRAPHICS')) iconUrl = "https://cdn-icons-png.flaticon.com/512/900/900618.png";
+    if(cat.includes('Laptop')) iconUrl = "https://cdn-icons-png.flaticon.com/512/428/428001.png";
+    
+    btn.innerHTML = `<img src="${iconUrl}"> ${cat}`;
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('.top-cats .cat-btn').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      state.category = btn.dataset.category;
+      state.subcategory = '';
+      state.page = 1;
+      render();
+    });
+    topCats.appendChild(btn);
+  });
+  topCats.querySelector('.cat-btn').classList.add('active');
+}
+
+function initCategoryList(){
+  Object.keys(categoryMap).sort().forEach(cat=>{
+    const wrapper = document.createElement('div');
+    wrapper.className = 'cat-item';
+    
+    const title = document.createElement('div');
+    title.style.fontWeight = '700';
+    title.style.marginBottom = '6px';
+    title.style.cursor = 'pointer';
+    title.textContent = cat;
+    title.addEventListener('click', () => { state.category = cat; state.subcategory = ''; render(); });
+    wrapper.appendChild(title);
+
+    const subs = Array.from(categoryMap[cat]).sort();
+    const subContainer = document.createElement('div');
+    subContainer.style.display = 'flex';
+    subContainer.style.flexWrap = 'wrap';
+    subContainer.style.gap = '6px';
+    
+    subs.forEach(sub=>{
+      const sbtn = document.createElement('div');
+      sbtn.className = 'small';
+      sbtn.textContent = sub;
+      sbtn.addEventListener('click', (e)=>{
+        e.stopPropagation();
+        state.category = cat;
+        state.subcategory = sub;
+        state.page = 1;
+        render();
+      });
+      subContainer.appendChild(sbtn);
+    });
+    wrapper.appendChild(subContainer);
+    categoryList.appendChild(wrapper);
+  });
+}
+
+function render(){
+  // Filter logic
+  let list = products.slice();
+  if(state.query){
+    const q = state.query.toLowerCase();
+    list = list.filter(p => (p.name + ' ' + p.specs).toLowerCase().includes(q));
+  }
+  if(state.category) list = list.filter(p => p.category === state.category);
+  if(state.subcategory) list = list.filter(p => p.subcategory === state.subcategory);
+  if(state.minPrice) list = list.filter(p => p.price >= state.minPrice);
+  if(state.maxPrice) list = list.filter(p => p.price <= state.maxPrice);
+
+  // Sort
+  if(state.sort === 'price-asc') list.sort((a,b)=>a.price-b.price);
+  else if(state.sort === 'price-desc') list.sort((a,b)=>b.price-a.price);
+  else if(state.sort === 'name') list.sort((a,b)=>a.name.localeCompare(b.name));
+
+  resultCount.textContent = list.length;
+  
+  // Pagination
+  const pages = Math.ceil(list.length / state.perPage) || 1;
+  if(state.page > pages) state.page = 1;
+  const start = (state.page-1) * state.perPage;
+  const pageItems = list.slice(start, start + state.perPage);
+
+  // HTML Generation
+  productGrid.innerHTML = '';
+  pageItems.forEach(p => {
+    const el = document.createElement('div');
+    el.className = 'card';
+    el.innerHTML = `
+      ${p.orig && p.orig > p.price ? `<div class="badge">SALE</div>` : ''}
+      <div class="thumb" onclick="openProduct(${p.id})"><img src="${p.img}" loading="lazy"></div>
+      <div class="pname">${p.name}</div>
+      <div class="pspecs">${p.category}</div>
+      <div class="price">₱${p.price.toLocaleString()}</div>
+      <div class="actions">
+        <button class="small" onclick="openProduct(${p.id})">View</button>
+        <button class="small" style="background:var(--neon);color:#fff;border:none" onclick="addToCart(${p.id})">Add</button>
+      </div>
+    `;
+    productGrid.appendChild(el);
+  });
+
+  // Pager
+  pager.innerHTML = '';
+  for(let i=1; i<=pages; i++){
+    const b = document.createElement('button');
+    b.textContent = i;
+    if(i===state.page) b.disabled = true;
+    b.addEventListener('click', ()=> { state.page = i; render(); window.scrollTo({top:400, behavior:'smooth'}); });
+    pager.appendChild(b);
+  }
+}
+
+/* ---------------------------------------------------------
+   INTERACTIONS
+   --------------------------------------------------------- */
+// Search & Filter Listeners
+searchInput.addEventListener('input', e => { state.query = e.target.value; render(); });
+document.getElementById('minPrice').addEventListener('input', e => { state.minPrice = Number(e.target.value); render(); });
+document.getElementById('maxPrice').addEventListener('input', e => { state.maxPrice = Number(e.target.value); render(); });
+document.getElementById('clearFilters').addEventListener('click', ()=> {
+    state = {...state, query:'', category:'', subcategory:'', minPrice:null, maxPrice:null};
+    searchInput.value = ''; document.getElementById('minPrice').value=''; document.getElementById('maxPrice').value='';
+    render();
+});
+sortSelect.addEventListener('change', e => { state.sort = e.target.value; render(); });
+
+// Modal Logic
+function openProduct(id){
+    const p = products.find(x=>x.id===id);
+    const modal = document.getElementById('modalOverlay');
+    const content = document.getElementById('modalContent');
+    content.innerHTML = `
+        <div class="flex">
+            <div style="flex:1"><img src="${p.img}" style="width:100%;border-radius:10px"></div>
+            <div style="flex:1">
+                <h2 style="margin-top:0">${p.name}</h2>
+                <div style="color:var(--neon);font-size:24px;font-weight:bold;margin:10px 0">₱${p.price.toLocaleString()}</div>
+                <p>${p.specs} - ${p.brand}</p>
+                <div style="margin-top:20px; display:flex; gap:10px">
+                    <button class="btn cta" onclick="addToCart(${p.id}); closeModal()">Add to Cart</button>
+                    <button class="btn" onclick="closeModal()">Close</button>
+                </div>
+            </div>
+        </div>
+    `;
+    modal.style.display = 'flex';
+}
+function closeModal(){ document.querySelectorAll('.overlay').forEach(o => o.style.display = 'none'); }
+document.getElementById('modalOverlay').addEventListener('click', (e) => { if(e.target.id === 'modalOverlay') closeModal(); });
+
+// Login Modal
+document.getElementById('loginBtn').addEventListener('click', () => { document.getElementById('loginOverlay').style.display='flex'; });
+
+// Day/Night Mode
+const toggleBtn = document.getElementById('themeToggle');
+toggleBtn.addEventListener('click', () => {
+    document.body.classList.toggle('light-mode');
+    toggleBtn.textContent = document.body.classList.contains('light-mode') ? '🌙' : '☀';
+});
+
+/* ---------------------------------------------------------
+   CART & CHECKOUT LOGIC
+   --------------------------------------------------------- */
+function addToCart(id){
+    if(!state.cart[id]) state.cart[id] = 0;
+    state.cart[id]++;
+    updateCart();
+    // Animation
+    floatCart.style.transform = "scale(1.2)";
+    setTimeout(() => floatCart.style.transform = "scale(1)", 200);
+}
+
+function updateCart(){
+    cartItems.innerHTML = '';
+    let total = 0; 
+    let count = 0;
+    Object.keys(state.cart).forEach(id => {
+        const p = products.find(x=>x.id == id);
+        const qty = state.cart[id];
+        total += p.price * qty;
+        count += qty;
+        const row = document.createElement('div');
+        row.className = 'cart-item';
+        row.innerHTML = `
+            <img src="${p.img}" width="50" height="50" style="border-radius:4px">
+            <div style="flex:1">
+                <div style="font-weight:bold; font-size:13px">${p.name}</div>
+                <div style="font-size:12px;color:var(--muted)">${qty} x ₱${p.price.toLocaleString()}</div>
+            </div>
+            <button class="small" onclick="state.cart[${id}]--; if(state.cart[${id}]<=0) delete state.cart[${id}]; updateCart()">-</button>
+            <button class="small" onclick="addToCart(${id})">+</button>
+        `;
+        cartItems.appendChild(row);
+    });
+    
+    // Subtotal
+    document.getElementById('cartSubtotal').textContent = '₱' + total.toLocaleString();
+    document.getElementById('cartCountHeader').textContent = count;
+    document.getElementById('floatCartCount').textContent = count;
+
+    // Update Checkout Display Total
+    const displayTotal = total - (total * state.discount);
+    document.getElementById('checkoutTotalDisplay').textContent = '₱' + displayTotal.toLocaleString();
+}
+
+// PROMO CODE LOGIC
+function checkPromo(){
+    const code = document.getElementById('c_promo').value.toUpperCase();
+    const msg = document.getElementById('promoMsg');
+    
+    if(code === "GAMEON"){
+        state.discount = 0.10; // 10%
+        msg.innerHTML = "<span style='color:#0f0'>SUCCESS! 10% Discount Applied.</span>";
+    } else {
+        state.discount = 0;
+        msg.innerHTML = "<span style='color:var(--danger)'>Invalid Code. Try GAMEON</span>";
+    }
+    updateCart(); // Recalculate totals
+}
+
+// PROCESS ORDER & GENERATE GAMING RECEIPT
+function processOrder(){
+    // 1. Get Data
+    const name = document.getElementById('c_name').value;
+    const address = document.getElementById('c_address').value;
+    const payment = document.getElementById('c_payment').value;
+    const msg = document.getElementById('c_msg').value;
+    
+    // 2. Calculate Totals
+    let subtotal = 0;
+    let itemsHtml = '';
+    
+    Object.keys(state.cart).forEach(id => {
+        const p = products.find(x=>x.id == id);
+        const qty = state.cart[id];
+        const lineTotal = p.price * qty;
+        subtotal += lineTotal;
+        itemsHtml += `
+            <div class="receipt-row">
+                <span>${qty}x ${p.name.substring(0,18)}..</span>
+                <span>₱${lineTotal.toLocaleString()}</span>
+            </div>
+        `;
+    });
+    
+    const discountAmt = subtotal * state.discount;
+    const finalTotal = subtotal - discountAmt;
+    const orderID = "JB-" + Math.floor(Math.random() * 100000);
+    const date = new Date().toLocaleString();
+
+    // 3. Generate Receipt HTML (Gaming Theme)
+    const receiptHTML = `
+        <div class="receipt-header">
+            <h3>★ QUEST COMPLETE ★</h3>
+            <div>JBTECH EQUIPMENT SHOP</div>
+            <div style="font-size:12px">${date}</div>
+            <div style="font-size:12px">Order ID: ${orderID}</div>
+        </div>
+        
+        <div style="margin-bottom:15px; border-bottom:1px dashed #0f0; padding-bottom:10px;">
+            <div style="font-size:12px; color:#fff">PLAYER: ${name}</div>
+            <div style="font-size:12px; color:#aaa">${address}</div>
+            <div style="font-size:12px; color:#aaa">PAYMENT: ${payment}</div>
+            ${msg ? `<div style="font-size:12px; color:#aaa">NOTE: ${msg}</div>` : ''}
+        </div>
+
+        <div style="margin-bottom:15px">
+            <div style="font-weight:bold; margin-bottom:5px">LOOT ACQUIRED:</div>
+            ${itemsHtml}
+        </div>
+
+        <div style="border-top:1px dashed #0f0; padding-top:10px">
+            <div class="receipt-row">
+                <span>Subtotal:</span>
+                <span>₱${subtotal.toLocaleString()}</span>
+            </div>
+            ${state.discount > 0 ? `
+            <div class="receipt-row" style="color:var(--neon)">
+                <span>First Order Bonus:</span>
+                <span>-₱${discountAmt.toLocaleString()}</span>
+            </div>` : ''}
+            <div class="receipt-total receipt-row">
+                <span>TOTAL GOLD:</span>
+                <span>₱${finalTotal.toLocaleString()}</span>
+            </div>
+        </div>
+        
+        <div class="receipt-footer">
+            THANK YOU FOR SUPPORTING JBTECH<br>
+            KEEP GRINDING!
+        </div>
+    `;
+
+    // 4. Show Receipt
+    document.getElementById('receiptContent').innerHTML = receiptHTML;
+    document.getElementById('checkoutOverlay').style.display = 'none';
+    document.getElementById('receiptOverlay').style.display = 'flex';
+    
+    // 5. Clear Cart logic (Optional, keeping cart for demo purposes or clearing it)
+    state.cart = {};
+    updateCart();
+}
+
+// Cart Open/Close
+const toggleCart = () => { 
+    cartPanel.style.display = cartPanel.style.display==='flex'?'none':'flex'; 
+};
+document.getElementById('openCartBtnHeader').addEventListener('click', toggleCart);
+floatCart.addEventListener('click', toggleCart);
+document.getElementById('closeCart').addEventListener('click', toggleCart);
+document.getElementById('clearCart').addEventListener('click', () => { state.cart = {}; updateCart(); });
+
+// Open Checkout Modal
+document.getElementById('checkoutBtn').addEventListener('click', () => { 
+    if(Object.keys(state.cart).length === 0) {
+        alert("Your Inventory is Empty! Loot some items first.");
+    } else {
+        document.getElementById('checkoutOverlay').style.display='flex'; 
+        // Force update totals when opening checkout
+        updateCart();
+    }
+});
+
+/* ---------------------------------------------------------
+   STARTUP
+   --------------------------------------------------------- */
+initTopCats();
+initCategoryList();
+initHero();
+render();
+
+</script>
+</body>
+</html>
